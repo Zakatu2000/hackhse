@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SoftUp — Запись разговора</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="../styles.css"> <!-- Global Styles -->
+  <link rel="stylesheet" href="styles.css">
+  <script src="../shared_nav.js" defer></script>
+</head>
+<body>
+  <!-- Header -->
+  <header class="main-header">
+    <div class="header-left">
+      <div class="logo"  style="cursor: pointer;">SoftUp</div>
+    </div>
+    <div class="header-center">
+      <h1>Симулятор разговора</h1>
+    </div>
+    <div class="header-right">
+      
+      <div class="user-profile">
+        <div class="user-info" style="cursor: pointer;">
+         
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell simulator-container">
+    <div class="recorder-wrapper">
+      
+      <!-- State 1: Idle & Recording -->
+      <div id="recorder-view" class="recorder-card">
+        <h2 class="recorder-title">Запись живого диалога</h2>
+        <p class="recorder-subtitle">Нажмите кнопку, чтобы начать запись разговора. ИИ проанализирует его в реальном времени.</p>
+        
+        <div class="timer-display" id="timer">00:00</div>
+        
+        <div class="visualizer-container">
+           <div class="visualizer-bar"></div>
+           <div class="visualizer-bar"></div>
+           <div class="visualizer-bar"></div>
+           <div class="visualizer-bar"></div>
+           <div class="visualizer-bar"></div>
+        </div>
+
+        <div class="controls">
+          <button id="btn-record" class="record-button">
+            <i class="bi bi-mic-fill"></i>
+            <span class="btn-text">Начать запись</span>
+          </button>
+          <button id="btn-stop" class="stop-button" disabled hidden>
+            <i class="bi bi-stop-fill"></i>
+            <span class="btn-text">Стоп и анализ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- State 2: Processing -->
+      <div id="processing-view" class="recorder-card" hidden>
+        <div class="processing-animation">
+          <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </div>
+        <h2 class="processing-title mt-3">Анализируем диалог...</h2>
+        <p class="processing-step text-muted">Загрузка аудио на сервер...</p>
+        <div class="processing-info mt-3">
+          <small class="text-muted">
+            <i class="bi bi-info-circle"></i> 
+            Обработка обычно занимает 15-60 секунд
+          </small>
+        </div>
+      </div>
+
+      <!-- State 3: Result Preview -->
+      <div id="result-view" class="result-container" hidden>
+        <div class="alert alert-success d-flex align-items-center" role="alert">
+          <i class="bi bi-check-circle-fill flex-shrink-0 me-2"></i>
+          <div>
+            Анализ завершён! Разговор сохранён в базу.
+            <span id="processing-time" class="ms-2 badge bg-light text-dark" hidden></span>
+          </div>
+        </div>
+
+        <article class="card card-overall-result mb-4">
+            <header class="card-header">
+              <h2 class="card-title">Итог разговора</h2>
+            </header>
+            <div class="card-body overall-result-body">
+              <div class="sqs-metric">
+                <div class="big-number" id="result-sqs">-- <span class="out-of">/ 100</span></div>
+                <div class="sqs-label">SQS Score</div>
+              </div>
+              <div class="overall-info">
+                <p class="overall-summary" id="result-summary">
+                  ...
+                </p>
+                <div class="highlights">
+                  <div class="highlight-item highlight-strength">
+                    <strong>Сильная сторона:</strong> <span id="result-strength">--</span>
+                  </div>
+                  <div class="highlight-item highlight-growth">
+                    <strong>Зона роста:</strong> <span id="result-growth">--</span>
+                  </div>
+                  <div class="highlight-item highlight-parasite">
+                    <strong>Слова-паразиты:</strong> <span id="result-parasite-words" class="badge bg-warning text-dark">--</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+        </article>
+
+        <!-- Рекомендации -->
+        <article class="card card-recommendations mb-4">
+            <header class="card-header">
+              <h2 class="card-title">
+                <i class="bi bi-lightbulb me-2"></i>Рекомендации ИИ
+              </h2>
+            </header>
+            <div class="card-body">
+              <p id="result-recommendations" class="mb-0">--</p>
+            </div>
+        </article>
+
+        <!-- Транскрипт (скрытый по умолчанию) -->
+        <article class="card card-transcript mb-4" id="transcript-block" hidden>
+            <header class="card-header">
+              <h2 class="card-title">
+                <i class="bi bi-chat-text me-2"></i>Транскрипт разговора
+              </h2>
+            </header>
+            <div class="card-body">
+              <pre id="result-transcript" class="transcript-text mb-0">--</pre>
+            </div>
+        </article>
+
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <button class="btn btn-outline-secondary" onclick="location.reload()">
+              <i class="bi bi-mic me-1"></i>Записать ещё
+            </button>
+            <button class="btn btn-outline-info" id="btn-transcript">
+              <i class="bi bi-file-text me-1"></i>Показать транскрипт
+            </button>
+            <button class="btn btn-primary" id="btn-details">
+              <i class="bi bi-house me-1"></i>В личный кабинет
+            </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
